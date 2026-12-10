@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keyboard Quest - Year 1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Dynamic theme variables updated whenever the student picks a favorite color */
+    :root {
+      --theme-primary: #2563eb;
+      --theme-dark: #1d4ed8;
+      --theme-light: #eff6ff;
+      --theme-border: #93c5fd;
+      --theme-ring: rgba(37, 99, 235, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(255, 235, 130, 0.45) 0%, transparent 32%),
+        radial-gradient(circle at 88% 18%, rgba(167, 243, 208, 0.45) 0%, transparent 34%),
+        radial-gradient(circle at 82% 88%, rgba(251, 207, 232, 0.45) 0%, transparent 36%),
+        linear-gradient(160deg, #fffbeb 0%, #f0f9ff 52%, #fdf4ff 100%);
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Friendly tactile buttons for young learners */
+    .btn-3d {
+      background-color: var(--theme-primary);
+      color: #ffffff;
+      border-bottom: 5px solid var(--theme-dark);
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 10px 22px -6px var(--theme-ring);
+    }
+
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .choice-btn {
+      background: #ffffff;
+      border: 3px solid #e2e8f0;
+      border-bottom: 6px solid #cbd5e1;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--theme-primary);
+      background-color: var(--theme-light);
+      transform: translateY(-2px);
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 3px;
+    }
+
+    .choice-correct {
+      background-color: #dcfce7 !important;
+      border-color: #16a34a !important;
+      border-bottom-color: #15803d !important;
+      color: #14532d !important;
+    }
+
+    .choice-wrong {
+      background-color: #fee2e2 !important;
+      border-color: #ef4444 !important;
+      border-bottom-color: #b91c1c !important;
+      color: #7f1d1d !important;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    /* Decorative mini keycap accents */
+    .keycap-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-bottom: 4px solid #94a3b8;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      color: #0f172a;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col items-center justify-center">
+
+  <!-- Main App Container -->
+  <div class="w-full max-w-2xl">
+
+    <!-- Top Header Bar -->
+    <header class="rounded-3xl bg-white/95 backdrop-blur border-2 p-3.5 sm:px-6 sm:py-4 mb-4 sm:mb-5 shadow-md flex items-center justify-between gap-3"
+            style="border-color: var(--theme-border);">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-white text-xl sm:text-2xl shadow shrink-0"
+             style="background: linear-gradient(135deg, var(--theme-primary), var(--theme-dark));">
+          ⌨️
+        </div>
+        <div class="truncate">
+          <h1 class="font-display text-lg sm:text-2xl font-bold tracking-tight truncate" style="color: var(--theme-dark);">
+            Keyboard Quest
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-slate-500">Year 1 • Fun Typing Keys</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Stars Counter -->
+        <div id="star-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl font-display font-bold text-sm sm:text-base border-2"
+             style="background-color: var(--theme-light); border-color: var(--theme-border); color: var(--theme-dark);">
+          <span>⭐</span>
+          <span id="header-stars">0</span>
+        </div>
+
+        <!-- Sound Mute/Unmute Toggle -->
+        <button id="sound-toggle-btn" type="button" aria-label="Toggle Sound"
+                class="p-2.5 sm:p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition border-2 border-slate-200 text-slate-700 font-bold text-base sm:text-lg"
+                title="Sound On/Off">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. START SCREEN -->
+    <section id="start-screen" class="animate-pop rounded-3xl bg-white/95 backdrop-blur border-2 p-5 sm:p-8 shadow-xl"
+             style="border-color: var(--theme-border);">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold mb-3"
+             style="background-color: var(--theme-light); color: var(--theme-dark);">
+          <span>✏️ Pencil vs. Keyboard</span>
+          <span>•</span>
+          <span>Special Keys</span>
+        </div>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-slate-800 mb-2">
+          Welcome, Young Explorer!
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base font-semibold max-w-md mx-auto">
+          Type your name and pick your favorite color to start your Year 1 keyboard adventure!
+        </p>
+      </div>
+
+      <!-- Student Name Input -->
+      <div class="mb-6">
+        <label for="student-name-input" class="block font-display text-lg sm:text-xl font-bold text-slate-800 mb-2">
+          1. What is your name?
+        </label>
+        <input id="student-name-input" type="text" maxlength="22" autocomplete="off"
+               placeholder="Type your name (e.g., Obay, Tie, Sliem)"
+               class="w-full px-4 py-3.5 sm:py-4 rounded-2xl border-3 border-slate-200 focus:outline-none text-lg sm:text-xl font-bold text-slate-800 placeholder:text-slate-400 transition"
+               style="border-width: 3px;" />
+        <p id="name-error-msg" class="hidden text-rose-600 font-bold text-sm mt-2">
+          😊 Please type your name first!
+        </p>
+      </div>
+
+      <!-- Favorite Color Picker -->
+      <div class="mb-7">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="font-display text-lg sm:text-xl font-bold text-slate-800">
+            2. Pick your favorite color!
+          </span>
+          <span id="selected-color-label" class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold"
+                style="background-color: var(--theme-light); color: var(--theme-dark);">
+            Blue
+          </span>
+        </div>
+
+        <div id="color-swatches" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
+          <!-- Swatches injected by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Start Game Button -->
+      <button id="start-game-btn" type="button"
+              class="btn-3d w-full py-4 px-6 rounded-2xl font-display text-xl sm:text-2xl font-bold tracking-wide flex items-center justify-center gap-2">
+        <span>Start Keyboard Quest!</span>
+        <span>🚀</span>
+      </button>
+    </section>
+
+    <!-- 2. QUIZ SCREEN -->
+    <section id="quiz-screen" class="hidden animate-pop rounded-3xl bg-white/95 backdrop-blur border-2 p-5 sm:p-8 shadow-xl"
+             style="border-color: var(--theme-border);">
+
+      <!-- Player & Progress Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold"
+             style="background-color: var(--theme-light); color: var(--theme-dark);">
+          <span>🌟</span>
+          <span>Player: <strong id="active-player-name">Friend</strong></span>
+        </div>
+        <div class="font-display text-sm sm:text-base font-bold text-slate-600">
+          Question <span id="question-number">1</span> of <span id="question-total">8</span>
+        </div>
+      </div>
+
+      <!-- Progress Track -->
+      <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200 mb-6">
+        <div id="progress-bar-fill" class="h-full rounded-full transition-all duration-300"
+             style="width: 12.5%; background-color: var(--theme-primary);"></div>
+      </div>
+
+      <!-- Topic Badge & Visual Clue -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span id="question-topic-badge" class="inline-block px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold uppercase tracking-wide"
+              style="background-color: var(--theme-light); color: var(--theme-dark);">
+          Topic
+        </span>
+        <span id="question-key-visual" class="keycap-badge text-xs sm:text-sm">🔑 Key</span>
+      </div>
+
+      <!-- Question Prompt -->
+      <h2 id="question-text" class="font-display text-xl sm:text-2xl md:text-3xl font-bold text-slate-800 leading-snug mb-5">
+        Question goes here?
+      </h2>
+
+      <!-- Answer Choices -->
+      <div id="choices-container" class="grid grid-cols-1 gap-3 sm:gap-3.5 mb-5">
+        <!-- Choice buttons injected by JS -->
+      </div>
+
+      <!-- Encouraging Feedback Banner -->
+      <div id="feedback-box" class="hidden rounded-2xl p-4 mb-5 border-2 font-bold text-sm sm:text-base flex items-start gap-3">
+        <span id="feedback-icon" class="text-2xl leading-none shrink-0">🎉</span>
+        <div>
+          <p id="feedback-title" class="font-display text-lg font-bold mb-0.5"></p>
+          <p id="feedback-detail" class="text-slate-700"></p>
+        </div>
+      </div>
+
+      <!-- Next / Finish Button -->
+      <button id="next-question-btn" type="button"
+              class="hidden btn-3d w-full py-3.5 sm:py-4 px-6 rounded-2xl font-display text-lg sm:text-xl font-bold flex items-center justify-center gap-2">
+        <span id="next-btn-label">Next Question</span>
+        <span>➡️</span>
+      </button>
+    </section>
+
+    <!-- 3. CERTIFICATE / END SCREEN -->
+    <section id="end-screen" class="hidden animate-pop rounded-3xl bg-white/95 backdrop-blur border-4 p-5 sm:p-8 shadow-2xl text-center"
+             style="border-color: var(--theme-primary);">
+
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl text-4xl sm:text-5xl mb-3 float-slow shadow-md"
+           style="background-color: var(--theme-light); border: 3px solid var(--theme-border);">
+        🏆
+      </div>
+
+      <div class="inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-2"
+           style="background-color: var(--theme-primary); color: #ffffff;">
+        Official Year 1 Certificate
+      </div>
+
+      <h2 class="font-display text-2xl sm:text-4xl font-bold text-slate-800 mb-1">
+        Super Job, <span id="cert-student-name" style="color: var(--theme-primary);">Explorer</span>!
+      </h2>
+      <p id="cert-encouragement" class="text-slate-600 font-bold text-sm sm:text-base mb-5">
+        You learned all about the keyboard and special keys!
+      </p>
+
+      <!-- Score & Favorite Color Card -->
+      <div class="rounded-2xl p-4 sm:p-5 mb-6 border-2"
+           style="background-color: var(--theme-light); border-color: var(--theme-border);">
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="bg-white/90 rounded-xl p-3 border border-slate-200/80">
+            <div class="text-xs font-extrabold uppercase text-slate-500 mb-1">Stars Earned</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold" style="color: var(--theme-dark);">
+              ⭐ <span id="cert-score">0</span> / <span id="cert-max-score">8</span>
+            </div>
+          </div>
+          <div class="bg-white/90 rounded-xl p-3 border border-slate-200/80">
+            <div class="text-xs font-extrabold uppercase text-slate-500 mb-1">Favorite Color</div>
+            <div class="font-display text-xl sm:text-2xl font-bold flex items-center justify-center gap-2"
+                 style="color: var(--theme-dark);">
+              <span id="cert-color-dot" class="w-5 h-5 rounded-full inline-block border-2 border-white shadow"
+                    style="background-color: var(--theme-primary);"></span>
+              <span id="cert-color-name">Blue</span>
+            </div>
+          </div>
+        </div>
+        <p id="cert-accuracy-note" class="mt-3 text-xs sm:text-sm font-extrabold" style="color: var(--theme-dark);">
+          Great typing knowledge!
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="play-again-btn" type="button"
+                class="btn-3d flex-1 py-3.5 sm:py-4 px-6 rounded-2xl font-display text-lg sm:text-xl font-bold flex items-center justify-center gap-2">
+          <span>🔄</span>
+          <span>Play Again</span>
+        </button>
+        <button id="change-player-btn" type="button"
+                class="flex-1 py-3.5 sm:py-4 px-6 rounded-2xl font-display text-lg sm:text-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 transition flex items-center justify-center gap-2">
+          <span>🎨</span>
+          <span>Change Name / Color</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. FAVORITE COLOR PALETTES (Themes banners, buttons, badges & accents)
+    // =========================================================================
+    const COLOR_OPTIONS = [
+      {
+        name: "Blue",
+        primary: "#2563eb",
+        dark: "#1d4ed8",
+        light: "#eff6ff",
+        border: "#93c5fd",
+        ring: "rgba(37, 99, 235, 0.25)"
+      },
+      {
+        name: "Pink",
+        primary: "#ec4899",
+        dark: "#be185d",
+        light: "#fdf2f8",
+        border: "#f9a8d4",
+        ring: "rgba(236, 72, 153, 0.25)"
+      },
+      {
+        name: "Purple",
+        primary: "#8b5cf6",
+        dark: "#6d28d9",
+        light: "#f5f3ff",
+        border: "#c4b5fd",
+        ring: "rgba(139, 92, 246, 0.25)"
+      },
+      {
+        name: "Green",
+        primary: "#16a34a",
+        dark: "#15803d",
+        light: "#f0fdf4",
+        border: "#86efac",
+        ring: "rgba(22, 163, 74, 0.25)"
+      },
+      {
+        name: "Orange",
+        primary: "#f97316",
+        dark: "#c2410c",
+        light: "#fff7ed",
+        border: "#fdba74",
+        ring: "rgba(249, 115, 22, 0.25)"
+      },
+      {
+        name: "Red",
+        primary: "#ef4444",
+        dark: "#b91c1c",
+        light: "#fef2f2",
+        border: "#fca5a5",
+        ring: "rgba(239, 68, 68, 0.25)"
+      }
+    ];
+
+    // =========================================================================
+    // 2. YEAR 1 STUDY SUMMARY QUIZ QUESTIONS (Strictly from summary)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        topic: "Pencil vs. Keyboard",
+        keyVisual: "✏️ vs ⌨️",
+        question: "What do we use to write in a book, and what do we use to type on the computer?",
+        options: [
+          "A pencil to write in a book, and the keyboard to type on the computer",
+          "A keyboard to write in a book, and a pencil on the computer",
+          "Only a pencil for both"
+        ],
+        correctIndex: 0,
+        explanation: "We use a pencil to write in a book, and we use the keyboard to type on the computer!"
+      },
+      {
+        topic: "Alphabet Keys",
+        keyVisual: "A  B  C  ...",
+        question: "What do we use Alphabet Keys for, like typing names such as Obay, Tie, and Sliem?",
+        options: [
+          "To delete letters or numbers",
+          "To type letters",
+          "To make a new line"
+        ],
+        correctIndex: 1,
+        explanation: "Alphabet Keys are used to type letters, like names (Obay, Tie, Sliem)!"
+      },
+      {
+        topic: "Caps Lock Key",
+        keyVisual: "⇪ CAPS LOCK",
+        question: "When the Caps Lock Key is pressed/active, what do we type?",
+        options: [
+          "CAPITAL letters",
+          "Only spaces",
+          "Only numbers"
+        ],
+        correctIndex: 0,
+        explanation: "Caps Lock Key is used to type CAPITAL letters when pressed/active!"
+      },
+      {
+        topic: "Number Keys",
+        keyVisual: "1  2  3  8",
+        question: "What do we use Number Keys for, like typing \"I'm 8 years old\"?",
+        options: [
+          "To leave a space between words",
+          "To type numbers",
+          "To close the computer"
+        ],
+        correctIndex: 1,
+        explanation: "Number Keys are used to type numbers, like in \"I'm 8 years old\"!"
+      },
+      {
+        topic: "Backspace Key",
+        keyVisual: "⌫ Backspace",
+        question: "What do we use the Backspace Key for?",
+        options: [
+          "To delete letters or numbers",
+          "To type CAPITAL letters",
+          "To leave a big space"
+        ],
+        correctIndex: 0,
+        explanation: "The Backspace Key deletes letters or numbers (and its shape can look different on different keyboards)!"
+      },
+      {
+        topic: "Enter Key",
+        keyVisual: "↵ Enter",
+        question: "What do we use the Enter Key for?",
+        options: [
+          "To delete a letter",
+          "To break the line and make a new line",
+          "To type numbers"
+        ],
+        correctIndex: 1,
+        explanation: "The Enter Key is used to break the line and make a new line!"
+      },
+      {
+        topic: "Spacebar Key",
+        keyVisual: "⎵ SPACEBAR",
+        question: "Which key is the longest key on the keyboard and leaves a space between letters/words?",
+        options: [
+          "Backspace Key",
+          "Enter Key",
+          "Spacebar Key"
+        ],
+        correctIndex: 2,
+        explanation: "The Spacebar Key is the longest key on the keyboard and leaves a space between letters/words!"
+      },
+      {
+        topic: "Keyboard Shapes",
+        keyVisual: "⌨️ Different Keyboards",
+        question: "True or fun check: Can the Backspace Key look different on different keyboards?",
+        options: [
+          "Yes! Shapes can look different on different keyboards",
+          "No, every key looks the exact same on all keyboards",
+          "Only Spacebar has a shape"
+        ],
+        correctIndex: 0,
+        explanation: "Shapes of keys like Backspace can look different on different keyboards!"
+      }
+    ];
+
+    // =========================================================================
+    // 3. WEB AUDIO API SOUND EFFECTS (No external audio files needed)
+    // =========================================================================
+    let audioCtx = null;
+    let isSoundEnabled = true;
+
+    function getAudioContext() {
+      if (!isSoundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration, delay = 0, type = "sine", gainPeak = 0.16) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      try {
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (err) {
+        // Ignore audio errors gracefully
+      }
+    }
+
+    function playClickSound() {
+      playTone(520, 0.08, 0, "triangle", 0.12);
+    }
+
+    function playCorrectSound() {
+      // Joyful ascending chime: C5 -> E5 -> G5
+      playTone(523.25, 0.14, 0, "triangle", 0.18);
+      playTone(659.25, 0.14, 0.11, "triangle", 0.18);
+      playTone(783.99, 0.26, 0.22, "triangle", 0.2);
+    }
+
+    function playTryAgainSound() {
+      // Gentle soft low-mid nudge
+      playTone(330, 0.16, 0, "sine", 0.14);
+      playTone(277.18, 0.22, 0.14, "sine", 0.14);
+    }
+
+    function playFanfareSound() {
+      // Celebratory certificate melody
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        playTone(n, idx === notes.length - 1 ? 0.38 : 0.14, idx * 0.12, "triangle", 0.2);
+      });
+    }
+
+    // =========================================================================
+    // 4. GAME STATE & DOM REFERENCES
+    // =========================================================================
+    let selectedColor = COLOR_OPTIONS[0];
+    let studentName = "";
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answeredCurrent = false;
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const endScreen = document.getElementById("end-screen");
+
+    const nameInput = document.getElementById("student-name-input");
+    const nameErrorMsg = document.getElementById("name-error-msg");
+    const colorSwatchesEl = document.getElementById("color-swatches");
+    const selectedColorLabel = document.getElementById("selected-color-label");
+    const startGameBtn = document.getElementById("start-game-btn");
+    const soundToggleBtn = document.getElementById("sound-toggle-btn");
+
+    const headerStarsEl = document.getElementById("header-stars");
+    const activePlayerNameEl = document.getElementById("active-player-name");
+    const questionNumberEl = document.getElementById("question-number");
+    const questionTotalEl = document.getElementById("question-total");
+    const progressBarFill = document.getElementById("progress-bar-fill");
+    const questionTopicBadge = document.getElementById("question-topic-badge");
+    const questionKeyVisual = document.getElementById("question-key-visual");
+    const questionTextEl = document.getElementById("question-text");
+    const choicesContainer = document.getElementById("choices-container");
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackIcon = document.getElementById("feedback-icon");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackDetail = document.getElementById("feedback-detail");
+    const nextQuestionBtn = document.getElementById("next-question-btn");
+    const nextBtnLabel = document.getElementById("next-btn-label");
+
+    const certStudentName = document.getElementById("cert-student-name");
+    const certEncouragement = document.getElementById("cert-encouragement");
+    const certScore = document.getElementById("cert-score");
+    const certMaxScore = document.getElementById("cert-max-score");
+    const certColorDot = document.getElementById("cert-color-dot");
+    const certColorName = document.getElementById("cert-color-name");
+    const certAccuracyNote = document.getElementById("cert-accuracy-note");
+    const playAgainBtn = document.getElementById("play-again-btn");
+    const changePlayerBtn = document.getElementById("change-player-btn");
+
+    // =========================================================================
+    // 5. THEME & COLOR PICKER LOGIC
+    // =========================================================================
+    function applyColorTheme(colorObj) {
+      selectedColor = colorObj;
+      const root = document.documentElement;
+      root.style.setProperty("--theme-primary", colorObj.primary);
+      root.style.setProperty("--theme-dark", colorObj.dark);
+      root.style.setProperty("--theme-light", colorObj.light);
+      root.style.setProperty("--theme-border", colorObj.border);
+      root.style.setProperty("--theme-ring", colorObj.ring);
+
+      selectedColorLabel.textContent = colorObj.name;
+      nameInput.style.borderColor = colorObj.border;
+
+      // Update active visual ring on color swatches
+      const allButtons = colorSwatchesEl.querySelectorAll("button[data-color-name]");
+      allButtons.forEach((btn) => {
+        const isSelected = btn.getAttribute("data-color-name") === colorObj.name;
+        btn.style.transform = isSelected ? "scale(1.05)" : "scale(1)";
+        btn.style.boxShadow = isSelected
+          ? `0 0 0 4px #ffffff, 0 0 0 7px ${colorObj.primary}`
+          : "0 4px 10px rgba(15, 23, 42, 0.08)";
+        const checkMark = btn.querySelector(".swatch-check");
+        if (checkMark) {
+          checkMark.classList.toggle("opacity-100", isSelected);
+          checkMark.classList.toggle("opacity-0", !isSelected);
+        }
+      });
+    }
+
+    function renderColorSwatches() {
+      colorSwatchesEl.innerHTML = "";
+      COLOR_OPTIONS.forEach((colorObj) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("data-color-name", colorObj.name);
+        btn.setAttribute("aria-label", `Pick ${colorObj.name}`);
+        btn.className =
+          "h-14 sm:h-16 rounded-2xl flex flex-col items-center justify-center relative transition cursor-pointer select-none";
+        btn.style.backgroundColor = colorObj.primary;
+
+        btn.innerHTML = `
+          <span class="swatch-check opacity-0 transition-opacity text-white text-lg font-extrabold drop-shadow">✓</span>
+          <span class="text-white text-xs font-extrabold drop-shadow leading-tight">${colorObj.name}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          playClickSound();
+          applyColorTheme(colorObj);
+        });
+
+        colorSwatchesEl.appendChild(btn);
+      });
+
+      applyColorTheme(selectedColor);
+    }
+
+    // =========================================================================
+    // 6. QUIZ FLOW & RENDERING
+    // =========================================================================
+    function showScreen(screenToShow) {
+      [startScreen, quizScreen, endScreen].forEach((sec) => {
+        sec.classList.add("hidden");
+      });
+      screenToShow.classList.remove("hidden");
+      // Re-trigger pop animation
+      screenToShow.classList.remove("animate-pop");
+      void screenToShow.offsetWidth;
+      screenToShow.classList.add("animate-pop");
+    }
+
+    function startQuiz() {
+      const cleanedName = nameInput.value.trim();
+      if (!cleanedName) {
+        nameErrorMsg.classList.remove("hidden");
+        nameInput.focus();
+        playTryAgainSound();
+        return;
+      }
+
+      nameErrorMsg.classList.add("hidden");
+      studentName = cleanedName;
+      currentQuestionIndex = 0;
+      score = 0;
+      headerStarsEl.textContent = "0";
+      activePlayerNameEl.textContent = studentName;
+      questionTotalEl.textContent = String(QUESTIONS.length);
+
+      playCorrectSound();
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answeredCurrent = false;
+      const q = QUESTIONS[currentQuestionIndex];
+
+      questionNumberEl.textContent = String(currentQuestionIndex + 1);
+      const progressPct = ((currentQuestionIndex + 1) / QUESTIONS.length) * 100;
+      progressBarFill.style.width = `${progressPct}%`;
+
+      questionTopicBadge.textContent = q.topic;
+      questionKeyVisual.textContent = q.keyVisual;
+      questionTextEl.textContent = q.question;
+
+      feedbackBox.classList.add("hidden");
+      nextQuestionBtn.classList.add("hidden");
+      choicesContainer.innerHTML = "";
+
+      const letters = ["A", "B", "C"];
+      q.options.forEach((optionText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "choice-btn w-full text-left p-3.5 sm:p-4 rounded-2xl flex items-center gap-3.5 font-bold text-slate-800 text-sm sm:text-lg";
+
+        btn.innerHTML = `
+          <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-display font-bold text-base sm:text-lg shrink-0"
+                style="background-color: var(--theme-light); color: var(--theme-dark); border: 2px solid var(--theme-border);">
+            ${letters[idx]}
+          </span>
+          <span class="flex-1 leading-snug">${optionText}</span>
+        `;
+
+        btn.addEventListener("click", () => handleChoiceSelect(idx, btn));
+        choicesContainer.appendChild(btn);
+      });
+    }
+
+    function handleChoiceSelect(selectedIdx, clickedBtn) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      const q = QUESTIONS[currentQuestionIndex];
+      const isCorrect = selectedIdx === q.correctIndex;
+      const allChoiceBtns = choicesContainer.querySelectorAll("button");
+
+      allChoiceBtns.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === q.correctIndex) {
+          b.classList.add("choice-correct");
+        }
+      });
+
+      feedbackBox.classList.remove("hidden");
+
+      if (isCorrect) {
+        score += 1;
+        headerStarsEl.textContent = String(score);
+        clickedBtn.classList.add("choice-correct");
+
+        feedbackBox.style.backgroundColor = "#f0fdf4";
+        feedbackBox.style.borderColor = "#4ade80";
+        feedbackIcon.textContent = "🌟";
+        feedbackTitle.textContent = `Awesome job, ${studentName}! +1 Star`;
+        feedbackTitle.style.color = "#15803d";
+        feedbackDetail.textContent = q.explanation;
+
+        playCorrectSound();
+      } else {
+        clickedBtn.classList.add("choice-wrong");
+
+        feedbackBox.style.backgroundColor = "#fffbeb";
+        feedbackBox.style.borderColor = "#fbbf24";
+        feedbackIcon.textContent = "💡";
+        feedbackTitle.textContent = `Good try, ${studentName}! Let's remember:`;
+        feedbackTitle.style.color = "#b45309";
+        feedbackDetail.textContent = q.explanation;
+
+        playTryAgainSound();
+      }
+
+      const isLastQuestion = currentQuestionIndex === QUESTIONS.length - 1;
+      nextBtnLabel.textContent = isLastQuestion ? "See My Certificate" : "Next Question";
+      nextQuestionBtn.classList.remove("hidden");
+    }
+
+    function showCertificateScreen() {
+      certStudentName.textContent = studentName;
+      certScore.textContent = String(score);
+      certMaxScore.textContent = String(QUESTIONS.length);
+      certColorName.textContent = selectedColor.name;
+      certColorDot.style.backgroundColor = selectedColor.primary;
+
+      const pct = Math.round((score / QUESTIONS.length) * 100);
+      if (pct === 100) {
+        certEncouragement.textContent = "You got EVERY SINGLE STAR! You are a Year 1 Keyboard Superstar!";
+        certAccuracyNote.textContent = `100% Score (${score}/${QUESTIONS.length}) — Amazing typing brain!`;
+      } else if (pct >= 70) {
+        certEncouragement.textContent = "You know your keyboard keys so well! Keep practicing and shining!";
+        certAccuracyNote.textContent = `${pct}% Score (${score}/${QUESTIONS.length}) — Fantastic keyboard explorer!`;
+      } else {
+        certEncouragement.textContent = "Great effort learning the keyboard! Every try makes you stronger!";
+        certAccuracyNote.textContent = `${pct}% Score (${score}/${QUESTIONS.length}) — Play again anytime to earn even more stars!`;
+      }
+
+      playFanfareSound();
+      showScreen(endScreen);
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    startGameBtn.addEventListener("click", startQuiz);
+
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        startQuiz();
+      } else if (!nameErrorMsg.classList.contains("hidden")) {
+        nameErrorMsg.classList.add("hidden");
+      }
+    });
+
+    nextQuestionBtn.addEventListener("click", () => {
+      playClickSound();
+      if (currentQuestionIndex < QUESTIONS.length - 1) {
+        currentQuestionIndex += 1;
+        renderQuestion();
+      } else {
+        showCertificateScreen();
+      }
+    });
+
+    playAgainBtn.addEventListener("click", () => {
+      playClickSound();
+      currentQuestionIndex = 0;
+      score = 0;
+      headerStarsEl.textContent = "0";
+      showScreen(quizScreen);
+      renderQuestion();
+    });
+
+    changePlayerBtn.addEventListener("click", () => {
+      playClickSound();
+      showScreen(startScreen);
+      nameInput.focus();
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      isSoundEnabled = !isSoundEnabled;
+      soundToggleBtn.textContent = isSoundEnabled ? "🔊" : "🔇";
+      if (isSoundEnabled) {
+        playClickSound();
+      }
+    });
+
+    // Initialize swatches on load
+    renderColorSwatches();
+  </script>
+</body>
+</html>
